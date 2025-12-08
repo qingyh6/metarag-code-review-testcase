@@ -1,0 +1,9 @@
+code
+pr_analysis_output
+repo
+summaries
+test_case_kb
+test_cases_output
+tmp__pycache__/
+__pycache__/
+*.pyc

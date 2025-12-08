@@ -1,0 +1,14 @@
+{
+  "embedding": {
+    "base_url": "https://api.openai-proxy.org/v1",
+    "api_key": "",
+    "model": "text-embedding-ada-002"
+  },
+  "vector_store": {
+    "path": "./chroma_db_testcase"
+  },
+  "testcase_kb": {
+    "json_path": "test_case_kb/pr_test_test_case_kb_20251201_025045.json"
+  }
+}
+

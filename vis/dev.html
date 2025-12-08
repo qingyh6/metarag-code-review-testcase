@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>开发者 · 智能风险审查</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --border: #dfe3ee;
+      --text-main: #1f2329;
+      --text-sub: #6b778c;
+      --primary: #3e7bfa;
+      --primary-dark: #2856c8;
+      --accent: #14c9c9;
+      --danger: #f04b63;
+      --success: #2dc26b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    .dev-app {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2.3fr 1fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(15, 21, 48, 0.08);
+    }
+
+    h2, h3 {
+      margin: 0 0 12px;
+    }
+
+    label {
+      font-size: 14px;
+      color: var(--text-sub);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    input, button, textarea {
+      font: inherit;
+    }
+
+    input[type="url"], input[type="text"] {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      transition: border 0.2s;
+    }
+
+    input[type="url"]:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .primary-btn {
+      background: linear-gradient(120deg, var(--primary) 0%, #5a8efb 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 8px 18px rgba(62, 123, 250, 0.25);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+      box-shadow: 0 4px 10px rgba(62, 123, 250, 0.2);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .ghost-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-main);
+      transition: border 0.15s, color 0.15s;
+    }
+
+    .ghost-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .ghost-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .flex {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .timeline {
+      display: flex;
+      gap: 16px;
+      margin: 18px 0;
+      padding: 18px 0;
+      border-top: 1px dashed var(--border);
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .timeline-step {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(62, 123, 250, 0.08);
+    }
+
+    .timeline-step.active {
+      background: rgba(62, 123, 250, 0.18);
+      border: 1px solid rgba(62, 123, 250, 0.3);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(20, 201, 201, 0.1);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .issues-list,
+
+    .issue-item,
+    .impact-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .issue-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      top: 8%;           /* 距离顶部24px */
+      right: 3%;      
+      position: fixed; /* 跟随页面滚动 */
+      z-index: 100;     
+      /* top: auto;
+      transform: none; */
+    }
+
+    .ci-card {
+      border: 1px solid rgba(32, 201, 151, 0.35);
+      background: rgba(32, 201, 151, 0.08);
+    }
+
+    .pipeline {
+      display: grid;
+      gap: 12px;
+    }
+
+    .stage-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .stage-desc {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .stage-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pill.pending { background: rgba(251, 178, 68, 0.12); color: #b56a00; }
+    .pill.running { background: rgba(62, 123, 250, 0.12); color: #2856c8; }
+    .pill.done    { background: rgba(45, 194, 107, 0.12); color: #1f8a53; }
+    .pill.failed  { background: rgba(240, 75, 99, 0.12); color: #c02c45; }
+
+    .pipeline-divider {
+      height: 1px;
+      background: var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      background: var(--text-main);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 2000;
+    }
+
+    .toast.show {
+      opacity: 0.97;
+      transform: translateY(0);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--text-sub);
+      padding: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-btn:hover {
+      color: var(--text-main);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.3s;
+    }
+
+    .config-status {
+      color: var(--success);
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    .repo-select {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      margin-bottom: 12px;
+      font: inherit;
+    }
+
+    .repo-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .divider {
+      text-align: center;
+      margin: 20px 0;
+      color: var(--text-sub);
+      font-size: 14px;
+      position: relative;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 40%;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider::before {
+      left: 0;
+    }
+
+    .divider::after {
+      right: 0;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    @media (max-width: 1080px) {
+      .dev-app {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dev-app">
+    <main class="card">
+      <div class="flex" style="justify-content: space-between;">
+        <div>
+          <div class="section-title">DEV风险审查</div>
+          <p style="color: var(--text-sub); margin-bottom: 0;">
+            配置仓库、输入PR链接，开始风险审查，查看风险与问题列表、影响范围。
+          </p>
+        </div>
+        <div class="flex">
+          <button id="config-repo" class="ghost-btn">
+            <span id="config-status-icon" style="display: none; margin-right: 6px;">✓</span>
+            配置仓库
+          </button>
+          <span id="current-repo-badge" class="badge" style="display: none;">
+            <span id="current-repo-name"></span>
+          </span>
+        </div>
+      </div>
+
+      <div style="margin-top: 24px;">
+        <label for="pr-url">PR 链接</label>
+        <div class="flex">
+          <input id="pr-url" type="url" placeholder="https://git.xxx/pr/123" />
+          <button id="fetch-changes" class="primary-btn">获取变更</button>
+        </div>
+        <div class="flex" style="margin-top: 12px; justify-content: flex-end; gap: 12px;">
+          <button id="start-risk" class="primary-btn" style="opacity: 0.4;" disabled>开始风险审查</button>
+        </div>
+      </div>
+
+    
+
+      <section style="margin-top: 32px;">
+        <h3>即时风险与问题列表</h3>
+        <ul id="issue-list" class="issues-list"></ul>
+      </section>
+
+      
+
+      <div class="flex" style="justify-content: flex-end; gap: 10px;">
+            <button id="back-test" class="ghost-btn" disabled>返回开发者</button>
+            <button id="start-test" class="primary-btn" style="opacity: 0.4;" disabled>开始提测</button>
+      </div>
+    </main>
+
+    <aside class="control-panel">
+      <div class="card ci-card">
+        <div class="section-title">CI 阶段</div>
+        <h3>按阶段推进 · 清晰可视</h3>
+        <div id="pipeline" class="pipeline"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- 配置仓库对话框 -->
+  <div id="config-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>配置代码仓库</h3>
+        <button class="close-btn" id="close-modal">&times;</button>
+      </div>
+      <div>
+        <!-- 选择模式 -->
+        <div style="margin-bottom: 20px;">
+          <label style="margin-bottom: 12px; display: block;">选择配置方式</label>
+          <div style="display: flex; gap: 12px;">
+            <button id="mode-existing" class="ghost-btn" style="flex: 1; padding: 12px;">
+              选择已有摘要目录
+            </button>
+            <button id="mode-new" class="ghost-btn" style="flex: 1; padding: 12px;">
+              配置新仓库并生成摘要
+            </button>
+          </div>
+        </div>
+
+        <!-- 模式1: 选择已有摘要目录 -->
+        <div id="mode-existing-panel" style="display: none;">
+          <label for="existing-summary-dir">摘要目录路径</label>
+          <input id="existing-summary-dir" type="text" placeholder="/path/to/summaries 或 ./summaries" style="width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); background: #fff; color: var(--text-main); margin-bottom: 12px;" />
+          <p style="color: var(--text-sub); font-size: 12px; margin-top: -8px; margin-bottom: 12px;">
+            输入已存在的摘要目录路径，例如: ./summaries 或 /path/to/summaries
+          </p>
+          <button id="confirm-existing" class="primary-btn" style="width: 100%;">确认使用此目录</button>
+        </div>
+
+        <!-- 模式2: 配置新仓库 -->
+        <div id="mode-new-panel" style="display: none;">
+          <label for="repo-url-input">仓库 URL 或本地路径</label>
+          <input id="repo-url-input" type="text" placeholder="https://github.com/owner/repo 或 /path/to/repo" style="width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); background: #fff; color: var(--text-main); margin-bottom: 12px;" />
+          
+          <label for="repo-branch">分支（可选，仅 GitHub）</label>
+          <input id="repo-branch" type="text" placeholder="main" style="width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); background: #fff; color: var(--text-main); margin-bottom: 12px;" />
+          
+          <label for="output-dir">输出目录（可选）</label>
+          <input id="output-dir" type="text" placeholder="使用默认配置" style="width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); background: #fff; color: var(--text-main); margin-bottom: 20px;" />
+        
+        <div id="generation-status" style="display: none;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+            <span id="status-message" style="font-size: 14px; color: var(--text-sub);"></span>
+            <span id="status-progress" style="font-size: 14px; font-weight: 600; color: var(--primary);"></span>
+          </div>
+          <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+        
+          <div id="generation-status" style="display: none;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+              <span id="status-message" style="font-size: 14px; color: var(--text-sub);"></span>
+              <span id="status-progress" style="font-size: 14px; font-weight: 600; color: var(--primary);"></span>
+            </div>
+            <div class="progress-bar">
+              <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+          
+          <button id="start-generate" class="primary-btn" style="width: 100%; margin-top: 12px;">开始生成摘要</button>
+        </div>
+
+        <div class="flex" style="justify-content: flex-end; gap: 10px; margin-top: 20px;">
+          <button id="cancel-config" class="ghost-btn">取消</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const issueList = document.getElementById("issue-list");
+    const toast = document.getElementById("toast");
+    const fetchChangesBtn = document.getElementById("fetch-changes");
+    const startRiskBtn = document.getElementById("start-risk");
+    const configRepoBtn = document.getElementById("config-repo");
+    const startTestBtn = document.getElementById("start-test");
+    const backTestBtn = document.getElementById("back-test");
+    const configStatusIcon = document.getElementById("config-status-icon");
+    const currentRepoBadge = document.getElementById("current-repo-badge");
+    const currentRepoName = document.getElementById("current-repo-name");
+    const repoSelect = document.getElementById("repo-select");
+    const modeExistingBtn = document.getElementById("mode-existing");
+    const modeNewBtn = document.getElementById("mode-new");
+    const modeExistingPanel = document.getElementById("mode-existing-panel");
+    const modeNewPanel = document.getElementById("mode-new-panel");
+    const existingSummaryDir = document.getElementById("existing-summary-dir");
+    const confirmExistingBtn = document.getElementById("confirm-existing");
+    const pipelineEl = document.getElementById("pipeline");
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function renderIssues(issues) {
+      issueList.innerHTML = issues
+        .map(
+          (issue) => {
+            let affectedFunctionsHtml = "";
+            if (issue.affected_functions && Array.isArray(issue.affected_functions) && issue.affected_functions.length > 0) {
+              affectedFunctionsHtml = `
+                <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.1);">
+                  <div style="font-size: 13px; font-weight: 600; color: var(--text-sub); margin-bottom: 8px;">受影响函数：</div>
+                  <div style="display: flex; flex-direction: column; gap: 6px;">
+                    ${issue.affected_functions.map((func) => {
+                      const codeSnippet = func.code_snippet || "";
+                      const codeSnippetHtml = codeSnippet ? `
+                        <div style="margin-top: 8px; padding: 8px; background: #f5f5f5; border-radius: 4px; border-left: 3px solid var(--primary);">
+                          <div style="font-size: 11px; color: var(--text-sub); margin-bottom: 4px; font-weight: 500;">变更代码：</div>
+                          <pre style="margin: 0; padding: 0; font-size: 11px; font-family: 'Courier New', monospace; white-space: pre-wrap; word-wrap: break-word; color: #333; line-height: 1.4; max-height: 200px; overflow-y: auto;">${codeSnippet}</pre>
+                        </div>
+                      ` : "";
+                      return `
+                      <div style="font-size: 12px; padding: 8px 10px; background: rgba(0,0,0,0.03); border-radius: 4px; margin-bottom: 8px;">
+                        <div style="font-weight: 500; color: var(--primary); margin-bottom: 4px;">
+                          ${func.file || ""}${func.function ? `::${func.function}` : ""}${func.line ? ` (行 ${func.line})` : ""}
+                        </div>
+                        ${func.issue ? `<div style="margin-top: 4px; margin-bottom: 4px; color: var(--text-sub); font-size: 11px;">${func.issue}</div>` : ""}
+                        ${codeSnippetHtml}
+                      </div>
+                    `;
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            }
+            return `
+        <li class="issue-item">
+          <div style="flex: 1;">
+            <strong>${issue.title}</strong>
+            <div class="issue-meta">${issue.detail}</div>
+            ${affectedFunctionsHtml}
+          </div>
+        </li>`;
+          }
+        )
+        .join("");
+    }
+
+    // --- 流程阶段状态 ---
+    const pipelineStages = [
+      { id: "static", title: "静态审查", desc: "获取变更 / 静态检查", depends: [] },
+      { id: "risk", title: "风险审查", desc: "LLM 风险评估", depends: ["static"] },
+      { id: "test", title: "提测阶段", desc: "发送提测卡片", depends: ["risk"] },
+      { id: "impact", title: "业务影响分析", desc: "QA 页面自动拉取", depends: ["test"] },
+      { id: "cases", title: "生成测试用例", desc: "QA 页面触发生成", depends: ["impact"] },
+      { id: "execute", title: "用例执行", desc: "QA/自动执行（占位）", depends: ["cases"] },
+      { id: "accept", title: "接受变更", desc: "完成回归后确认（占位）", depends: ["execute"] },
+    ];
+
+    const stageStatus = {};
+    pipelineStages.forEach((s) => (stageStatus[s.id] = { state: "pending", note: "" }));
+
+    function canRunStage(stageId) {
+      const stage = pipelineStages.find((s) => s.id === stageId);
+      if (!stage || !stage.depends || stage.depends.length === 0) return true;
+      return stage.depends.every((dep) => stageStatus[dep]?.state === "done");
+    }
+
+    // 格式化错误消息
+    function formatErrorMessage(errorMsg) {
+      if (!errorMsg) return "";
+      if (errorMsg.length > 100) {
+        const lines = errorMsg.split('\n');
+        const firstLine = lines[0].trim();
+        if (errorMsg.includes('git') || errorMsg.includes('clone')) {
+          const match = errorMsg.match(/fatal:.*/i) || errorMsg.match(/error:.*/i);
+          if (match) return match[0].substring(0, 100);
+        }
+        return firstLine.substring(0, 100);
+      }
+      return errorMsg;
+    }
+    
+    // 渲染note（带错误消息展开/收起）
+    function renderNote(note, status) {
+      if (!note) return "";
+      if (status !== "failed" || note.length <= 100) {
+        return " · " + note;
+      }
+      const shortMsg = formatErrorMessage(note);
+      const uniqueId = `error-dev-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      return `
+        <span> · </span>
+        <span class="error-message" id="${uniqueId}" style="max-height: 40px; overflow: hidden; display: inline-block; transition: max-height 0.3s;">
+          ${shortMsg}...
+        </span>
+        <span class="error-toggle" onclick="toggleDevError('${uniqueId}', ${JSON.stringify(note)})" style="color: var(--primary); cursor: pointer; font-size: 11px; margin-left: 4px; text-decoration: underline;">
+          查看完整
+        </span>
+      `;
+    }
+    
+    // 切换dev页面错误消息
+    function toggleDevError(elementId, fullMessage) {
+      const element = document.getElementById(elementId);
+      if (!element) return;
+      const isExpanded = element.style.maxHeight === "none" || parseInt(element.style.maxHeight) > 200;
+      if (isExpanded) {
+        element.style.maxHeight = "40px";
+        element.textContent = formatErrorMessage(fullMessage) + "...";
+        element.nextElementSibling.textContent = "查看完整";
+      } else {
+        element.style.maxHeight = "none";
+        element.textContent = fullMessage;
+        element.nextElementSibling.textContent = "收起";
+      }
+    }
+
+    function renderPipeline() {
+      if (!pipelineEl) return;
+      pipelineEl.innerHTML = pipelineStages
+        .map((s) => {
+          const status = stageStatus[s.id]?.state || "pending";
+          const note = stageStatus[s.id]?.note || "";
+          const pillText =
+            status === "done"
+              ? "已完成"
+              : status === "running"
+              ? "进行中"
+              : status === "failed"
+              ? "失败"
+              : "未开始";
+          const disabled = !canRunStage(s.id);
+          const btnLabel =
+            s.id === "impact" || s.id === "cases" || s.id === "execute" || s.id === "accept"
+              ? "去 QA 查看"
+              : status === "running"
+              ? "执行中..."
+              : status === "done"
+              ? "重试"
+              : "开始";
+          return `
+          <div class="stage-card">
+            <div>
+              <div class="stage-header">
+                <span>${s.title}</span>
+                <span class="pill ${status}">${pillText}</span>
+              </div>
+              <div class="stage-desc">${s.desc}${renderNote(note, status)}</div>
+            </div>
+            <div class="stage-actions">
+              <button class="ghost-btn" data-stage="${s.id}" ${disabled ? "disabled" : ""}>${btnLabel}</button>
+            </div>
+          </div>`;
+        })
+        .join("");
+
+      pipelineEl.querySelectorAll("button[data-stage]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          handleStageAction(btn.dataset.stage);
+        });
+      });
+    }
+
+    function getPrUrlInput() {
+      return document.getElementById("pr-url")?.value?.trim() || "";
+    }
+
+    async function pushPipelineStage(id, state, note = "") {
+      const prUrl = getPrUrlInput();
+      if (!prUrl) return;
+      try {
+        await fetch("/api/pipeline/status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pr_url: prUrl, stage_id: id, state, note }),
+        });
+      } catch (e) {
+        console.warn("更新 pipeline 状态失败", e);
+      }
+    }
+
+    async function loadPipelineStatus(prUrl) {
+      if (!prUrl) return;
+      try {
+        const resp = await fetch(`/api/pipeline/status?pr_url=${encodeURIComponent(prUrl)}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          const stages = data.stages || {};
+          pipelineStages.forEach((s) => {
+            if (stages[s.id]) {
+              stageStatus[s.id] = stages[s.id];
+            }
+          });
+          renderPipeline();
+        }
+      } catch (e) {
+        console.warn("加载 pipeline 状态失败", e);
+      }
+    }
+
+    // 定时拉取 pipeline 状态，确保 QA 侧更新能同步回 DEV
+    let pipelinePollTimer = null;
+    function startPipelinePolling() {
+      if (pipelinePollTimer) clearInterval(pipelinePollTimer);
+      pipelinePollTimer = setInterval(() => {
+        const prUrl = getPrUrlInput();
+        if (prUrl) loadPipelineStatus(prUrl);
+      }, 5000);
+    }
+    startPipelinePolling();
+
+    function setStage(id, state, note = "") {
+      if (!stageStatus[id]) stageStatus[id] = {};
+      stageStatus[id].state = state;
+      stageStatus[id].note = note;
+      renderPipeline();
+      pushPipelineStage(id, state, note);
+    }
+
+    function handleStageAction(id) {
+      const prUrl = document.getElementById("pr-url")?.value?.trim();
+      if (!prUrl) {
+        showToast("请先填写 PR 链接");
+        return;
+      }
+      if (!canRunStage(id)) {
+        showToast("请先完成上一阶段");
+        return;
+      }
+      if (id === "static") {
+        fetchChangesBtn?.click();
+        return;
+      }
+      if (id === "risk") {
+        startRiskBtn?.click();
+        return;
+      }
+      if (id === "test") {
+        startTestBtn?.click();
+        return;
+      }
+      // QA 相关阶段直接跳转 QA 页面，带上 pr_url
+      const qaUrl = `/qa.html?pr_url=${encodeURIComponent(prUrl)}`;
+      window.open(qaUrl, "_blank");
+      if (id === "impact") setStage("impact", "running", "已跳转 QA");
+      if (id === "cases") setStage("cases", "running", "已跳转 QA");
+      if (id === "execute") setStage("execute", "running", "已跳转 QA");
+      if (id === "accept") setStage("accept", "running", "待 QA 完成后确认");
+    }
+
+    renderPipeline();
+
+    function renderImpacts(impacts) {
+      impactList.innerHTML = impacts
+        .map(
+          (impact) => `
+        <li class="impact-item">
+          <div>
+            <strong>${impact.module}</strong>
+            <div class="issue-meta">${impact.scope}</div>
+          </div>
+          <span style="font-size: 12px; color: var(--text-sub);">高耦合</span>
+        </li>`
+        )
+        .join("");
+    }
+
+    // 获取变更信息
+    if (fetchChangesBtn) {
+      fetchChangesBtn.addEventListener("click", async () => {
+        const prUrl = document.getElementById("pr-url").value.trim();
+        if (!prUrl) {
+          showToast("请先输入 PR 链接");
+          return;
+        }
+
+        fetchChangesBtn.disabled = true;
+        fetchChangesBtn.textContent = "分析中...";
+        showToast("正在获取变更信息，请稍候...");
+        await loadPipelineStatus(prUrl);
+        setStage("static", "running", "正在分析变更");
+
+        try {
+          const response = await fetch("/api/pr/fetch-changes", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ pr_url: prUrl }),
+          });
+
+          if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || "获取变更信息失败");
+          }
+
+          const result = await response.json();
+          
+          // 如果任务已启动，需要轮询状态
+          if (result.task_id) {
+            showToast("分析任务已启动，正在分析 PR 变更...");
+            
+            // 轮询任务状态
+            const pollInterval = setInterval(async () => {
+              try {
+                const statusResponse = await fetch(`/api/config/status/${result.task_id}`);
+                const status = await statusResponse.json();
+
+                if (status.status === "completed") {
+                  clearInterval(pollInterval);
+                  fetchChangesBtn.disabled = false;
+                  fetchChangesBtn.textContent = "获取变更";
+                  
+                  const writeCount = status.write_count || 0;
+                  const readCount = status.read_count || 0;
+                  const newCount = status.new_count || 0;
+                  
+                  showToast(`变更信息获取成功！修改: ${writeCount}, 读取: ${readCount}, 新增: ${newCount}`);
+                  setStage("static", "done", `修改${writeCount} 读取${readCount} 新增${newCount}`);
+                  
+                  // 启用风险审查按钮
+                  startRiskBtn.disabled = false;
+                  startRiskBtn.style.opacity = "1";
+                } else if (status.status === "failed") {
+                  clearInterval(pollInterval);
+                  fetchChangesBtn.disabled = false;
+                  fetchChangesBtn.textContent = "获取变更信息";
+                  showToast(`获取变更信息失败: ${status.error || status.message}`);
+                  setStage("static", "failed", status.error || status.message || "分析失败");
+                } else {
+                  // 更新按钮文本显示进度
+                  fetchChangesBtn.textContent = `分析中 ${status.progress || 0}%`;
+                }
+              } catch (error) {
+                console.error("查询状态失败:", error);
+              }
+            }, 1000); // 每秒轮询一次
+          } else {
+            // 直接返回结果（使用已存在的分析结果）
+            const writeCount = result.write_count || 0;
+            const readCount = result.read_count || 0;
+            const newCount = result.new_count || 0;
+            
+            showToast(`变更信息获取成功！修改: ${writeCount}, 读取: ${readCount}, 新增: ${newCount}`);
+            
+            setStage("static", "done", `修改${writeCount} 读取${readCount} 新增${newCount}`);
+            
+            // 启用风险审查按钮
+            startRiskBtn.disabled = false;
+            startRiskBtn.style.opacity = "1";
+            
+            fetchChangesBtn.disabled = false;
+            fetchChangesBtn.textContent = "获取变更";
+          }
+        } catch (error) {
+          console.error("获取变更信息失败:", error);
+          showToast(`获取变更信息失败: ${error.message || error}`);
+          fetchChangesBtn.disabled = false;
+          fetchChangesBtn.textContent = "获取变更";
+        }
+      });
+    }
+
+    // 开始风险审查
+    startRiskBtn.addEventListener("click", async () => {
+      const prUrl = document.getElementById("pr-url").value.trim();
+      if (!prUrl) {
+        showToast("请先输入 PR 链接并获取变更信息");
+        return;
+      }
+
+      startRiskBtn.disabled = true;
+      showToast("正在分析 PR，请稍候...");
+      setStage("risk", "running", "风险审查中");
+
+      try {
+        // 调用后端 API 进行风险审查
+        const response = await fetch("/api/risk/analyze", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ pr_url: prUrl }),
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || "风险审查失败");
+        }
+
+        const result = await response.json();
+        
+        setStage("risk", "done", "风险审查完成");
+        // 渲染结果：优先使用 LLM 生成的总体风险卡片（质量 / 安全 / 性能），否则退回规则型 issues
+        const issuesToRender = (result.overall_issues && result.overall_issues.length)
+          ? result.overall_issues
+          : result.issues || [];
+        
+        if (issuesToRender && issuesToRender.length) {
+          renderIssues(issuesToRender);
+        }
+        // if (result.impacts) {
+        //   renderImpacts(result.impacts);
+        // }
+
+        // 保存结果到共享存储，供 QA 界面使用
+        await fetch("/api/data/share", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            pr_url: prUrl,
+            issues: result.issues,
+            impacts: result.impacts,
+            change_intent: result.change_intent,
+            impact_analysis: result.impact_analysis,
+            cases: result.cases,
+          }),
+        });
+
+        startTestBtn.disabled = false;
+        startTestBtn.style.opacity = 1;
+        backTestBtn.disabled = false;
+        showToast("风险审查完成 · 已生成影响范围");
+      } catch (error) {
+        console.error("风险审查失败:", error);
+        showToast(`风险审查失败: ${error.message}`);
+        setStage("risk", "failed", error.message || "风险审查失败");
+      } finally {
+        startRiskBtn.disabled = false;
+      }
+    });
+
+
+    // 仓库配置 & 代码库摘要生成
+    const configModal = document.getElementById("config-modal");
+    const closeModalBtn = document.getElementById("close-modal");
+    const cancelConfigBtn = document.getElementById("cancel-config");
+    const startGenerateBtn = document.getElementById("start-generate");
+    const repoUrlInput = document.getElementById("repo-url-input");
+    const repoBranchInput = document.getElementById("repo-branch");
+    const outputDirInput = document.getElementById("output-dir");
+    const generationStatus = document.getElementById("generation-status");
+    const statusMessage = document.getElementById("status-message");
+    const statusProgress = document.getElementById("status-progress");
+    const progressFill = document.getElementById("progress-fill");
+
+    // 打开配置对话框
+    if (configRepoBtn) {
+      configRepoBtn.addEventListener("click", () => {
+        configModal.classList.add("show");
+        loadSettings();
+        // 默认显示选择已有摘要目录模式
+        switchMode('existing');
+      });
+    }
+
+    // 切换模式
+    function switchMode(mode) {
+      if (mode === 'existing') {
+        modeExistingBtn.classList.add('active');
+        modeNewBtn.classList.remove('active');
+        modeExistingPanel.style.display = 'block';
+        modeNewPanel.style.display = 'none';
+      } else {
+        modeExistingBtn.classList.remove('active');
+        modeNewBtn.classList.add('active');
+        modeExistingPanel.style.display = 'none';
+        modeNewPanel.style.display = 'block';
+      }
+    }
+
+    // 模式切换按钮
+    if (modeExistingBtn) {
+      modeExistingBtn.addEventListener("click", () => switchMode('existing'));
+    }
+    if (modeNewBtn) {
+      modeNewBtn.addEventListener("click", () => switchMode('new'));
+    }
+
+    // 确认使用已有摘要目录
+    if (confirmExistingBtn) {
+      confirmExistingBtn.addEventListener("click", async () => {
+        const summaryDir = existingSummaryDir.value.trim();
+        if (!summaryDir) {
+          showToast("请输入摘要目录路径");
+          return;
+        }
+
+        try {
+          // 验证目录是否存在
+          const response = await fetch("/api/config/validate-summary-dir", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ summary_dir: summaryDir }),
+          });
+
+          // 先获取响应文本，检查是否是 JSON
+          const responseText = await response.text();
+          let result;
+          
+          try {
+            result = JSON.parse(responseText);
+          } catch (parseError) {
+            console.error("JSON解析失败，响应内容:", responseText.substring(0, 500));
+            throw new Error(`服务器返回了非JSON响应（可能是404错误）。响应: ${responseText.substring(0, 100)}`);
+          }
+
+          if (!response.ok) {
+            throw new Error(result.error || `验证失败 (状态码: ${response.status})`);
+          }
+
+          // 保存配置（使用后端返回的标准化路径）
+          const config = {
+            name: result.name || summaryDir.split('/').pop() || summaryDir,
+            summary_dir: result.summary_dir || summaryDir,  // 使用后端返回的标准化路径
+            summary_count: result.summary_count || 0,
+            mode: 'existing',
+          };
+          
+          console.log("保存配置:", config);
+
+          const saveResponse = await fetch("/api/config/current", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(config),
+          });
+
+          if (!saveResponse.ok) {
+            const saveError = await saveResponse.json();
+            throw new Error(saveError.error || "保存配置失败");
+          }
+
+          const saveResult = await saveResponse.json();
+          console.log("配置保存结果:", saveResult);
+
+          // 更新UI
+          updateConfigStatus(config.name);
+          closeModal();
+          showToast(`已选择摘要目录: ${config.name} (${config.summary_count} 个摘要文件)`);
+        } catch (error) {
+          console.error("选择摘要目录失败:", error);
+          showToast(`选择失败: ${error.message || error}`);
+        }
+      });
+    }
+
+
+    // 更新配置状态显示
+    function updateConfigStatus(repoName) {
+      console.log("更新配置状态:", repoName);
+      if (repoName && repoName !== "未知仓库") {
+        configStatusIcon.style.display = "inline";
+        configStatusIcon.style.color = "var(--success)";
+        currentRepoName.textContent = repoName;
+        currentRepoBadge.style.display = "inline-flex";
+      } else {
+        configStatusIcon.style.display = "none";
+        currentRepoBadge.style.display = "none";
+      }
+    }
+
+    // 页面加载时检查当前配置
+    async function checkCurrentConfig() {
+      try {
+        const response = await fetch("/api/config/current");
+        if (response.ok) {
+          const config = await response.json();
+          if (config && config.name) {
+            updateConfigStatus(config.name);
+          }
+        }
+      } catch (error) {
+        console.error("检查配置失败:", error);
+      }
+    }
+
+    // 页面加载时执行
+    checkCurrentConfig();
+
+    // 关闭对话框
+    function closeModal() {
+      configModal.classList.remove("show");
+      generationStatus.style.display = "none";
+      repoUrlInput.value = "";
+      repoBranchInput.value = "";
+      outputDirInput.value = "";
+      existingSummaryDir.value = "";
+      switchMode('existing'); // 重置到默认模式
+    }
+
+    if (closeModalBtn) {
+      closeModalBtn.addEventListener("click", closeModal);
+    }
+
+    if (cancelConfigBtn) {
+      cancelConfigBtn.addEventListener("click", closeModal);
+    }
+
+    configModal.addEventListener("click", (e) => {
+      if (e.target === configModal) {
+        closeModal();
+      }
+    });
+
+    // 加载配置
+    async function loadSettings() {
+      try {
+        const response = await fetch("/api/config/settings");
+        const settings = await response.json();
+        if (!outputDirInput.value) {
+          outputDirInput.placeholder = `默认: ${settings.summary_output_dir}`;
+        }
+      } catch (error) {
+        console.error("加载配置失败:", error);
+      }
+    }
+
+    // 开始生成摘要
+    if (startGenerateBtn) {
+      startGenerateBtn.addEventListener("click", async () => {
+        const repoUrl = repoUrlInput.value.trim();
+        if (!repoUrl) {
+          showToast("请输入仓库 URL 或路径");
+          return;
+        }
+
+        const requestBody = {
+          repo_url: repoUrl,
+        };
+        
+        const branch = repoBranchInput.value.trim();
+        if (branch) {
+          requestBody.branch = branch;
+        }
+        
+        const outputDir = outputDirInput.value.trim();
+        if (outputDir) {
+          requestBody.output_dir = outputDir;
+        }
+
+        startGenerateBtn.disabled = true;
+        generationStatus.style.display = "block";
+        statusMessage.textContent = "正在启动任务...";
+        statusProgress.textContent = "0%";
+        progressFill.style.width = "0%";
+
+        try {
+          const response = await fetch("/api/config/repo", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(requestBody),
+          });
+
+          const result = await response.json();
+          if (!response.ok) {
+            throw new Error(result.error || "请求失败");
+          }
+
+          const taskId = result.task_id;
+          showToast("任务已启动，正在生成摘要...");
+
+          const pollInterval = setInterval(async () => {
+            try {
+              const statusResponse = await fetch(`/api/config/status/${taskId}`);
+              const status = await statusResponse.json();
+
+              statusMessage.textContent = status.message;
+              statusProgress.textContent = `${status.progress}%`;
+              progressFill.style.width = `${status.progress}%`;
+
+              if (status.status === "completed" || status.status === "completed_with_errors") {
+                clearInterval(pollInterval);
+                startGenerateBtn.disabled = false;
+                showToast(status.message);
+                
+                // 更新配置状态
+                let repoName = repoUrl.split('/').pop() || repoUrl;
+                if (repoName.endsWith('.git')) {
+                  repoName = repoName.slice(0, -4);
+                }
+                updateConfigStatus(repoName);
+                
+                // 保存配置
+                const config = {
+                  name: repoName,
+                  repo_url: repoUrl,
+                  branch: branch || null,
+                  output_dir: outputDir || status.output_dir || null,
+                  mode: 'new',
+                };
+                
+                try {
+                  await fetch("/api/config/current", {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(config),
+                  });
+                } catch (error) {
+                  console.error("保存配置失败:", error);
+                }
+                
+                setTimeout(() => {
+                  closeModal();
+                }, 2000);
+              } else if (status.status === "failed") {
+                clearInterval(pollInterval);
+                startGenerateBtn.disabled = false;
+                showToast(`生成失败: ${status.error || status.message}`);
+              }
+            } catch (error) {
+              console.error("查询状态失败:", error);
+            }
+          }, 1000);
+        } catch (error) {
+          console.error("生成摘要失败:", error);
+          showToast(`生成失败: ${error.message}`);
+          startGenerateBtn.disabled = false;
+          generationStatus.style.display = "none";
+        }
+      });
+    }
+
+    startTestBtn.addEventListener("click", async () => {
+      const prUrl = document.getElementById("pr-url").value.trim();
+      if (!prUrl) {
+        showToast("请先输入 PR 链接并完成风险审查");
+        return;
+      }
+
+      startTestBtn.disabled = true;
+      startTestBtn.textContent = "发送中...";
+      showToast("正在生成提测卡片并发送到飞书...");
+      setStage("test", "running", "发送提测卡片");
+
+      try {
+        const response = await fetch("/api/test/request", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ pr_url: prUrl }),
+        });
+
+        const result = await response.json();
+        
+        if (!response.ok) {
+          console.error("发起提测失败:", result);
+          const errorMsg = result.error || "发起提测失败";
+          // 如果错误信息包含换行符，说明是详细的步骤提示
+          if (errorMsg.includes('\n')) {
+            alert(`发起提测失败\n\n${errorMsg}`);
+          } else {
+            throw new Error(errorMsg);
+          }
+          return;
+        }
+
+        console.log("提测申请发送成功:", result);
+        showToast(`提测申请已发送到飞书群组！`);
+        setStage("test", "done", "飞书卡片已发送");
+      } catch (error) {
+        console.error("发起提测失败:", error);
+        const errorMsg = error.message || "未知错误，请查看控制台日志";
+        showToast(`发起提测失败: ${errorMsg}`);
+        setStage("test", "failed", errorMsg);
+        
+        // 如果错误信息不包含换行符，显示通用提示
+        if (!errorMsg.includes('\n')) {
+          alert(`发起提测失败: ${errorMsg}\n\n请检查：\n1. 是否已完成"获取变更"和"开始风险审查"步骤\n2. 飞书 Webhook URL 是否正确配置\n3. 查看浏览器控制台和服务器日志中的详细错误信息`);
+        }
+      } finally {
+        startTestBtn.disabled = false;
+        startTestBtn.textContent = "开始提测";
+      }
+    });
+
+    backTestBtn.addEventListener("click", () => {
+      showToast("已返回提测 · 等待修复");
+    });
+  </script>
+</body>
+</html>
+

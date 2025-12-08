@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QA · 用例推荐与审查</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --border: #dfe3ee;
+      --text-main: #1f2329;
+      --text-sub: #6b778c;
+      --primary: #3e7bfa;
+      --primary-dark: #2856c8;
+      --accent: #14c9c9;
+      --danger: #f04b63;
+      --success: #2dc26b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    .qa-app {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2.5fr 0.9fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(15, 21, 48, 0.08);
+    }
+
+    h2, h3 {
+      margin: 0 0 12px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .flex {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(20, 201, 201, 0.1);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .cases-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .case-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .case-content {
+      flex: 1;
+    }
+
+    .case-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .case-header strong {
+      font-size: 16px;
+      color: var(--text-main);
+    }
+
+    .match-badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(62, 123, 250, 0.1);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .priority-badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .priority-high {
+      background: rgba(240, 75, 99, 0.1);
+      color: var(--danger);
+    }
+
+    .priority-medium {
+      background: rgba(255, 193, 7, 0.1);
+      color: #f59e0b;
+    }
+
+    .priority-low {
+      background: rgba(45, 194, 107, 0.1);
+      color: var(--success);
+    }
+
+    .case-detail {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    .case-section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .case-section:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .case-section strong {
+      font-size: 13px;
+      color: var(--text-main);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .case-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.8;
+    }
+
+    .case-list li {
+      margin-bottom: 6px;
+    }
+
+    .case-text {
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 8px 12px;
+      background: var(--bg);
+      border-radius: 6px;
+    }
+
+    .case-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .case-tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(20, 201, 201, 0.1);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .issue-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    .case-actions button {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-sub);
+    }
+
+    .case-actions button.active.agree {
+      background: rgba(45, 194, 107, 0.15);
+      color: var(--success);
+    }
+
+    .case-actions button.active.reject {
+      background: rgba(240, 75, 99, 0.15);
+      color: var(--danger);
+    }
+
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      top: 0%;
+      right: 3%;
+      position: fixed;
+      z-index: 100;
+      max-width: 320px;
+    }
+    .kb-toggle-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .kb-toggle-btn:hover {
+      color: var(--primary);
+    }
+    .kb-status-ok {
+      color: var(--success) !important;
+      font-weight: 600;
+    }
+
+    .slider-value {
+      font-size: 20px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .change-intent {
+      background: rgba(62, 123, 250, 0.08);
+      border-left: 4px solid var(--primary);
+      padding: 16px;
+      border-radius: 12px;
+      margin: 16px 0;
+    }
+    .stage-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .stage-card .stage-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stage-card .stage-title {
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .stage-card .stage-status {
+      font-size: 12px;
+      color: var(--text-sub);
+      word-break: break-word;
+      line-height: 1.4;
+    }
+    .stage-card .stage-status.ready {
+      color: var(--success);
+      font-weight: 600;
+    }
+    .stage-card .stage-status.error {
+      color: var(--danger);
+    }
+    .error-message {
+      max-height: 60px;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    .error-message.expanded {
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    .error-toggle {
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 11px;
+      margin-top: 4px;
+      text-decoration: underline;
+      user-select: none;
+    }
+    .error-toggle:hover {
+      color: var(--primary-dark);
+    }
+    .stage-toggle-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    .stage-toggle-btn:hover {
+      border-color: var(--primary);
+      background: rgba(62, 123, 250, 0.1);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(62, 123, 250, 0.2);
+      transform: translateY(-1px);
+    }
+    .stage-toggle-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    .stage-panel {
+      display: none;
+    }
+
+    /* Pipeline 视图（QA 侧同步显示） */
+    .pipeline {
+      display: grid;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill.pending { background: rgba(251, 178, 68, 0.12); color: #b56a00; }
+    .pill.running { background: rgba(62, 123, 250, 0.12); color: #2856c8; }
+    .pill.done    { background: rgba(45, 194, 107, 0.12); color: #1f8a53; }
+    .pill.failed  { background: rgba(240, 75, 99, 0.12); color: #c02c45; }
+
+    .toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      background: var(--text-main);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 2000;
+    }
+
+    .toast.show {
+      opacity: 0.97;
+      transform: translateY(0);
+    }
+
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-sub);
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    /* 覆盖率显示面板样式 */
+    .coverage-panel {
+      margin-top: 24px;
+      padding: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(15, 21, 48, 0.08);
+    }
+
+    .coverage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .coverage-header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .coverage-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .coverage-stat {
+      padding: 16px;
+      background: var(--bg);
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .coverage-stat-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .coverage-stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .coverage-stat-value.high {
+      color: var(--success);
+    }
+
+    .coverage-stat-value.medium {
+      color: #f59e0b;
+    }
+
+    .coverage-stat-value.low {
+      color: var(--danger);
+    }
+
+    .coverage-section {
+      margin-bottom: 24px;
+    }
+
+    .coverage-section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .uncovered-function {
+      padding: 12px;
+      background: rgba(240, 75, 99, 0.05);
+      border-left: 3px solid var(--danger);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .uncovered-function code {
+      background: rgba(240, 75, 99, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .uncovered-function .file-path {
+      color: var(--text-sub);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .error-item {
+      padding: 12px;
+      background: rgba(240, 75, 99, 0.05);
+      border-left: 3px solid var(--danger);
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .error-item-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--danger);
+      font-size: 13px;
+    }
+
+    .error-item-message {
+      font-size: 12px;
+      color: var(--text-main);
+      line-height: 1.6;
+      margin-bottom: 4px;
+    }
+
+    .error-item-location {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-family: monospace;
+    }
+
+    .coverage-close-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+
+    .coverage-close-btn:hover {
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    @media (max-width: 1080px) {
+      .qa-app {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="qa-app">
+    <main class="card">
+      <div class="flex" style="justify-content: space-between;">
+        <div>
+          <div class="section-title">QA · 用例审查</div>
+          <h2>更改意图 & 用例推荐</h2>
+          <p style="color: var(--text-sub); margin-bottom: 0;">
+            查看更改意图、影响范围，审查并反馈推荐的测试用例。
+          </p>
+        </div>
+        <div class="flex" style="gap: 8px; align-items: center;">
+          <button id="kb-toggle-config" class="kb-toggle-btn">用例知识库配置 ▾</button>
+          <span id="kb-config-status" style="font-size: 12px; color: var(--text-sub);">
+            未配置
+          </span>
+        </div>
+      </div>
+
+      <!-- 用例知识库配置（移动到主区域，靠近标题） -->
+      <div
+        id="kb-config-body"
+        class="card"
+        style="margin-top: 12px; display: none;"
+      >
+        <div>
+          <div class="section-title">用例知识库</div>
+          <h3>配置 & 生成</h3>
+        </div>
+        <p style="color: var(--text-sub); font-size: 13px; margin-top: 4px;">
+          可以直接使用已有用例知识库 JSON，或手动配置仓库参数后调用
+          <code>scripts/build_testcase_kb.py</code> 同步生成。
+        </p>
+        <div style="display: flex; gap: 8px; margin-top: 12px;">
+          <button id="kb-mode-existing" class="badge" style="cursor: pointer;">使用已有知识库</button>
+          <button id="kb-mode-generate" class="badge" style="cursor: pointer; opacity: 0.8;">生成用例知识库</button>
+        </div>
+
+        <div id="kb-existing-panel" style="margin-top: 12px;">
+          <input
+            id="kb-json-path"
+            type="text"
+            placeholder="./test_case_kb/xxx_test_case_kb_xxx.json"
+            style="width: 100%; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px;"
+          />
+          <button
+            id="kb-confirm-existing"
+            style="margin-top: 8px; width: 100%; padding: 8px 12px; border-radius: 10px; border: none; background: var(--primary); color: #fff; font-size: 13px; cursor: pointer;"
+          >
+            使用此知识库
+          </button>
+        </div>
+
+        <div id="kb-generate-panel" style="margin-top: 12px; display: none;">
+          <label style="font-size: 12px; color: var(--text-sub); display: block; margin-bottom: 4px;">仓库 URL 或本地路径</label>
+          <input
+            id="kb-repo-input"
+            type="text"
+            placeholder="https://github.com/owner/repo 或 /path/to/repo"
+            style="width: 100%; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; margin-bottom: 8px;"
+          />
+          <label style="font-size: 12px; color: var(--text-sub); display: block; margin-bottom: 4px;">分支（可选，仅 GitHub）</label>
+          <input
+            id="kb-branch-input"
+            type="text"
+            placeholder="main"
+            style="width: 100%; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; margin-bottom: 8px;"
+          />
+          <label style="font-size: 12px; color: var(--text-sub); display: block; margin-bottom: 4px;">输出目录（可选）</label>
+          <input
+            id="kb-output-dir-input"
+            type="text"
+            placeholder="./test_case_kb"
+            style="width: 100%; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; margin-bottom: 8px;"
+          />
+          <button
+            id="kb-start-generate"
+            style="margin-top: 4px; width: 100%; padding: 8px 12px; border-radius: 10px; border: none; background: var(--primary); color: #fff; font-size: 13px; cursor: pointer;"
+          >
+            根据参数生成用例知识库
+          </button>
+          <div
+            id="kb-generation-status"
+            style="margin-top: 6px; font-size: 12px; color: var(--text-sub); display: none;"
+          ></div>
+        </div>
+      </div>
+
+      
+      <section style="margin-top: 32px;">
+        <h3>影响范围</h3>
+        <div class="stage-card" style="display: flex; justify-content: flex-end;">
+          <button
+            id="toggle-impact"
+            class="stage-toggle-btn"
+            style="background: var(--primary); color: #fff; border-color: var(--primary);"
+          >
+            业务影响分析
+          </button>
+        </div>
+        <div id="impact-panel" class="stage-panel">
+          <div id="impact-analysis" class="change-intent" style="margin-bottom: 12px;">
+            <div class="empty-state">
+              <div class="empty-state-icon">🧭</div>
+              <p>尚未输出业务影响分析</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section style="margin-top: 32px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <div>
+            <h3 style="margin: 0;">推荐用例</h3>
+            <p style="color: var(--text-sub); margin-top: 4px; margin-bottom: 0; font-size: 13px;">
+              用例推荐基于用例知识库和变更文件，实现方法、语义的多级用例匹配
+            </p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button id="generate-test-cases-btn" class="stage-toggle-btn" style="background: var(--primary); color: #fff; border-color: var(--primary);">
+              <span id="generate-btn-text">生成推荐用例</span>
+            </button>
+            <button id="back-to-dev-btn" class="stage-toggle-btn" style="background: transparent; color: var(--text-sub);">
+              返回开发
+            </button>
+          </div>
+        </div>
+        <ul id="case-list" class="cases-list">
+          <li class="empty-state">
+            <div class="empty-state-icon">🧪</div>
+            <p>点击"生成推荐用例"按钮，基于用例知识库和变更文件生成测试用例推荐</p>
+          </li>
+        </ul>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; justify-content: flex-end;">
+          <button id="mark-execute-done" class="stage-toggle-btn">标记用例执行完成</button>
+          <button id="mark-accept-done" class="stage-toggle-btn">接受变更</button>
+        </div>
+        
+        <!-- 覆盖率显示面板 -->
+        <div id="coverage-panel" class="coverage-panel" style="display: none;">
+          <!-- 动态填充内容 -->
+        </div>
+      </section>
+    </main>
+
+    <aside class="control-panel">
+      <div class="card">
+        <div class="section-title">CI 状态</div>
+        <h3 style="margin: 4px 0 10px 0;">全流程可见</h3>
+        <div id="pipeline-status-list" class="pipeline">
+          <!-- 动态填充 -->
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">LLM 协同度 调节</div>
+        <div class="slider-value"><span id="llm-rate">55</span>%</div>
+        <input id="llm-slider" type="range" min="10" max="90" value="55" />
+        <p style="color: var(--text-sub); font-size: 10px;">
+          左端凸显规程与静态规则，右端增强 LLM 推理生成，用例赞/反会实时校准权重。
+        </p>
+      </div>
+
+    </aside>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const changeIntentDiv = document.getElementById("change-intent");
+    const caseList = document.getElementById("case-list");
+    const toast = document.getElementById("toast");
+    const slider = document.getElementById("llm-slider");
+    const sliderValue = document.getElementById("llm-rate");
+
+    // 用例知识库配置相关元素
+    const kbToggleConfigBtn = document.getElementById("kb-toggle-config");
+    const kbConfigBody = document.getElementById("kb-config-body");
+    const kbConfigStatus = document.getElementById("kb-config-status");
+    const kbModeExistingBtn = document.getElementById("kb-mode-existing");
+    const kbModeGenerateBtn = document.getElementById("kb-mode-generate");
+    const kbExistingPanel = document.getElementById("kb-existing-panel");
+    const kbGeneratePanel = document.getElementById("kb-generate-panel");
+    const kbJsonPathInput = document.getElementById("kb-json-path");
+    const kbConfirmExistingBtn = document.getElementById("kb-confirm-existing");
+    const kbRepoInput = document.getElementById("kb-repo-input");
+    const kbBranchInput = document.getElementById("kb-branch-input");
+    const kbOutputDirInput = document.getElementById("kb-output-dir-input");
+    const kbStartGenerateBtn = document.getElementById("kb-start-generate");
+    const kbGenerationStatus = document.getElementById("kb-generation-status");
+    // 更改意图 / 影响范围阶段元素
+    const changeIntentPanel = document.getElementById("change-intent-panel");
+    const impactPanel = document.getElementById("impact-panel");
+    const changeIntentToggleBtn = document.getElementById("toggle-change-intent");
+    const impactToggleBtn = document.getElementById("toggle-impact");
+    const changeIntentStatus = document.getElementById("change-intent-status");
+    const impactStatus = document.getElementById("impact-status");
+    const impactAnalysisDiv = document.getElementById("impact-analysis");
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function renderChangeIntent(intent) {
+      if (!intent) {
+        changeIntentDiv.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📋</div>
+            <p>等待开发者完成风险审查后，更改意图将显示在这里</p>
+          </div>
+        `;
+        updateStageStatus(changeIntentStatus, false, "等待 CI 输出");
+        return;
+      }
+      changeIntentDiv.innerHTML = `<p style="margin: 0; line-height: 1.6;">${intent}</p>`;
+      updateStageStatus(changeIntentStatus, true);
+    }
+
+    function renderImpactAnalysis(analysis) {
+      if (!impactAnalysisDiv) return;
+      if (!analysis) {
+        impactAnalysisDiv.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🧭</div>
+            <p>CI 尚未输出业务影响分析</p>
+          </div>
+        `;
+        updateStageStatus(impactStatus, false, "等待 CI 输出");
+        return;
+      }
+
+      const meta = analysis.meta || {};
+      const areas = analysis.high_level_impact_areas || {};
+      const areaEntries = Object.entries(areas);
+
+      let areasHtml = "";
+      if (areaEntries.length) {
+        areasHtml = `
+          <div style="margin-top: 8px;">
+            <strong style="font-size: 13px;">高层级影响域</strong>
+            <ul style="padding-left: 16px; margin: 8px 0;">
+              ${areaEntries
+                .map(
+                  ([tag, funcs]) =>
+                    `<li style="margin-bottom: 4px;">${tag} · ${funcs.length} 个函数</li>`
+                )
+                .join("")}
+            </ul>
+          </div>
+        `;
+      } else {
+        areasHtml = `<p style="margin: 0; font-size: 13px;">CI 暂未识别到高层业务域。</p>`;
+      }
+
+      impactAnalysisDiv.innerHTML = `
+        <p style="margin: 0; font-size: 13px;">
+          修改文件数：${meta.total_modified_files || 0}，
+          修改函数数：${meta.total_modified_functions || 0}
+        </p>
+        ${areasHtml}
+      `;
+      updateStageStatus(impactStatus, true);
+    }
+
+    // 渲染业务影响分析（使用 LLM 生成，基于变更文件和代码库摘要）
+    async function renderBusinessImpactFromRedis(prUrl) {
+      if (!prUrl || !impactAnalysisDiv) return;
+      
+      try {
+        // 显示加载状态
+        impactAnalysisDiv.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">⏳</div>
+            <p>正在生成业务影响分析...</p>
+            <p style="font-size: 12px; margin-top: 8px; color: var(--text-sub);">
+              正在分析变更文件和代码库摘要
+            </p>
+          </div>
+        `;
+        
+        const response = await fetch(`/api/qa/business-impact?pr_url=${encodeURIComponent(prUrl)}`);
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          if (response.status === 404 && errorData.has_data === false) {
+            impactAnalysisDiv.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-state-icon">🔍</div>
+                <p>${errorData.error || '未找到业务影响分析数据'}</p>
+                <p style="font-size: 12px; margin-top: 8px; color: var(--text-sub);">
+                  请确保已完成"获取变更"操作
+                </p>
+              </div>
+            `;
+          } else {
+            throw new Error(errorData.error || '获取业务影响分析失败');
+          }
+          return;
+        }
+        
+        const data = await response.json();
+        const businessImpacts = data.business_impacts || [];
+        const summary = data.summary || '';
+        
+        if (businessImpacts.length === 0) {
+          impactAnalysisDiv.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">📋</div>
+              <p>暂无业务影响分析数据</p>
+            </div>
+          `;
+          return;
+        }
+        
+        // 业务影响类型图标映射
+        const impactTypeMap = {
+          '功能变更': { icon: '🔄', color: '#3e7bfa' },
+          '功能新增': { icon: '➕', color: '#2dc26b' },
+          '功能删除': { icon: '➖', color: '#f04b63' },
+          '功能优化': { icon: '⚡', color: '#14c9c9' }
+        };
+        
+        let impactsHtml = '';
+        for (const impact of businessImpacts) {
+          const impactArea = impact.impact_area || '未知业务领域';
+          const impactType = impact.impact_type || '功能变更';
+          const impactDescription = impact.impact_description || '';
+          const affectedScenarios = impact.affected_business_scenarios || [];
+          const userImpact = impact.user_impact || '';
+          const affectedFunctions = impact.affected_functions || [];
+          
+          const typeInfo = impactTypeMap[impactType] || { icon: '📌', color: '#6b778c' };
+          
+          let scenariosHtml = '';
+          if (affectedScenarios.length > 0) {
+            scenariosHtml = `
+              <div style="margin-top: 12px;">
+                <strong style="font-size: 12px; color: var(--text-sub);">受影响业务场景：</strong>
+                <ul style="margin: 8px 0 0 0; padding-left: 20px; font-size: 12px; color: var(--text-main);">
+                  ${affectedScenarios.map(scenario => `<li style="margin-bottom: 4px;">${scenario}</li>`).join('')}
+                </ul>
+              </div>
+            `;
+          }
+          
+          let userImpactHtml = '';
+          if (userImpact) {
+            userImpactHtml = `
+              <div style="margin-top: 12px; padding: 10px; background: rgba(62, 123, 250, 0.05); border-radius: 8px;">
+                <strong style="font-size: 12px; color: var(--text-sub);">用户影响：</strong>
+                <p style="margin: 4px 0 0 0; font-size: 12px; line-height: 1.5; color: var(--text-main);">${userImpact}</p>
+              </div>
+            `;
+          }
+          
+          let functionsHtml = '';
+          if (affectedFunctions.length > 0) {
+            functionsHtml = `
+              <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+                <strong style="font-size: 12px; color: var(--text-sub);">相关函数：</strong>
+                <ul style="margin: 8px 0 0 0; padding-left: 20px; font-size: 12px;">
+                  ${affectedFunctions.map(func => {
+                    const funcName = func.function || '未知函数';
+                    const filePath = func.file || '';
+                    const line = func.line || '';
+                    const businessRole = func.business_role || '';
+                    return `<li style="margin-bottom: 6px;">
+                      <code style="background: rgba(62, 123, 250, 0.1); padding: 2px 6px; border-radius: 4px; font-size: 11px;">
+                        ${funcName}
+                      </code>
+                      ${filePath ? `<span style="color: var(--text-sub);"> (${filePath}${line ? `:${line}` : ''})</span>` : ''}
+                      ${businessRole ? `<div style="color: var(--text-sub); margin-top: 4px; font-size: 11px;">业务角色：${businessRole}</div>` : ''}
+                    </li>`;
+                  }).join('')}
+                </ul>
+              </div>
+            `;
+          }
+          
+          impactsHtml += `
+            <div style="margin-bottom: 20px; padding: 16px; background: rgba(62, 123, 250, 0.05); border-radius: 12px; border-left: 4px solid ${typeInfo.color};">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                <span style="font-size: 20px;">${typeInfo.icon}</span>
+                <strong style="font-size: 15px; color: ${typeInfo.color};">${impactArea}</strong>
+                <span style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: ${typeInfo.color}20; color: ${typeInfo.color};">
+                  ${impactType}
+                </span>
+              </div>
+              <p style="margin: 0 0 12px 0; font-size: 13px; line-height: 1.6; color: var(--text-main);">${impactDescription}</p>
+              ${scenariosHtml}
+              ${userImpactHtml}
+              ${functionsHtml}
+            </div>
+          `;
+        }
+        
+        // 显示总览
+        let summaryHtml = '';
+        if (summary) {
+          summaryHtml = `
+            <div style="margin-bottom: 20px; padding: 16px; background: rgba(20, 201, 201, 0.1); border-radius: 12px; border-left: 4px solid var(--accent);">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span style="font-size: 18px;">📊</span>
+                <strong style="font-size: 14px; color: var(--accent);">业务影响总览</strong>
+              </div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-main);">${summary}</p>
+            </div>
+          `;
+        }
+        
+        impactAnalysisDiv.innerHTML = `
+          ${summaryHtml}
+          <div style="margin-bottom: 12px;">
+            <div style="font-size: 12px; color: var(--text-sub); margin-bottom: 12px;">
+              共识别 ${businessImpacts.length} 个业务影响领域
+            </div>
+          </div>
+          <div>
+            ${impactsHtml}
+          </div>
+        `;
+        
+      } catch (error) {
+        console.error("加载业务影响分析失败:", error);
+        impactAnalysisDiv.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">❌</div>
+            <p>加载业务影响分析失败</p>
+            <p style="font-size: 12px; margin-top: 8px; color: var(--text-sub);">
+              ${error.message || '未知错误'}
+            </p>
+          </div>
+        `;
+      }
+    }
+
+
+    function renderCases(cases) {
+      if (!caseList) {
+        console.error("caseList 元素不存在，无法渲染用例列表");
+        return;
+      }
+      if (!cases || cases.length === 0) {
+        caseList.innerHTML = `
+          <li class="empty-state">
+            <div class="empty-state-icon">🧪</div>
+            <p>等待开发者完成风险审查后，推荐用例将显示在这里</p>
+          </li>
+        `;
+        return;
+      }
+      caseList.innerHTML = cases
+        .map(
+          (c) => {
+            // 构建完整的测试用例信息显示
+            let caseContent = `
+              <div class="case-header">
+                <strong>${c.title || c.id}</strong>
+              </div>
+              <div class="case-detail">${c.detail || c.description || ''}</div>`;
+            
+            // 前置条件
+            if (c.pre_conditions && c.pre_conditions.length > 0) {
+              caseContent += `
+              <div class="case-section">
+                <strong>前置条件：</strong>
+                <ol class="case-list">
+                  ${c.pre_conditions.map(cond => `<li>${cond}</li>`).join('')}
+                </ol>
+              </div>`;
+            }
+            
+            // 测试步骤
+            if (c.test_steps && c.test_steps.length > 0) {
+              caseContent += `
+              <div class="case-section">
+                <strong>测试步骤：</strong>
+                <ol class="case-list">
+                  ${c.test_steps.map(step => `<li>${step}</li>`).join('')}
+                </ol>
+              </div>`;
+            }
+            
+            // 预期结果
+            if (c.expected_results && c.expected_results.length > 0) {
+              caseContent += `
+              <div class="case-section">
+                <strong>预期结果：</strong>
+                <ul class="case-list">
+                  ${c.expected_results.map(result => `<li>${result}</li>`).join('')}
+                </ul>
+              </div>`;
+            } else if (c.expected_result) {
+              caseContent += `
+              <div class="case-section">
+                <strong>预期结果：</strong>
+                <div class="case-text">${c.expected_result}</div>
+              </div>`;
+            }
+            
+            // 测试意图
+            if (c.testing_intent) {
+              caseContent += `
+              <div class="case-section">
+                <strong>测试意图：</strong>
+                <div class="case-text">${c.testing_intent}</div>
+              </div>`;
+            }
+            
+            // 逻辑标签
+            if (c.logic_labels && c.logic_labels.length > 0) {
+              caseContent += `
+              <div class="case-section">
+                <strong>标签：</strong>
+                <div class="case-tags">
+                  ${c.logic_labels.map(label => `<span class="case-tag">${label}</span>`).join('')}
+                </div>
+              </div>`;
+            }
+            
+            return `
+            <li class="case-item" data-case="${c.id}">
+              <div class="case-content">
+                ${caseContent}
+              </div>
+              <div class="case-actions">
+                <button data-vote="agree">👍 赞成</button>
+                <button data-vote="reject">👎 反对</button>
+              </div>
+            </li>`;
+          }
+        )
+        .join("");
+
+      document.querySelectorAll(".case-actions button").forEach((btn) => {
+        btn.addEventListener("click", async (event) => {
+          const caseItem = event.currentTarget.closest(".case-item");
+          const caseId = caseItem.dataset.case;
+          const vote = event.currentTarget.dataset.vote;
+          
+          const wrapper = event.currentTarget.closest(".case-actions");
+          wrapper.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+          event.currentTarget.classList.add("active");
+          event.currentTarget.classList.toggle(
+            "agree",
+            vote === "agree"
+          );
+          event.currentTarget.classList.toggle(
+            "reject",
+            vote === "reject"
+          );
+          
+          // 发送反馈到后端
+          try {
+            await fetch("/api/qa/feedback", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                case_id: caseId,
+                vote: vote,
+              }),
+            });
+            showToast(`已反馈 ${vote === "agree" ? "赞成" : "反对"} · LLM 占比已微调`);
+          } catch (error) {
+            console.error("反馈失败:", error);
+            showToast("反馈失败，请重试");
+          }
+        });
+      });
+    }
+
+    // 从 URL 参数获取 PR URL
+    function getPrUrlFromParams() {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get('pr_url') || '';
+    }
+
+    // 标记是否已经处理过 pr_url 参数（避免重复触发风险分析）
+    let prUrlProcessed = false;
+
+    // 从 PR URL 加载数据（只在首次加载时执行一次）
+    async function loadDataFromPrUrl() {
+      const prUrl = getPrUrlFromParams();
+      if (!prUrl || prUrlProcessed) {
+        return;
+      }
+      
+      prUrlProcessed = true;
+      console.log("从 URL 参数获取到 PR URL:", prUrl);
+      
+      try {
+        // 触发风险分析，这会自动将数据保存到共享存储
+        const analyzeResponse = await fetch("/api/risk/analyze", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ pr_url: prUrl }),
+        });
+        if (analyzeResponse.ok) {
+          const analyzeResult = await analyzeResponse.json();
+          // 将结果保存到共享存储
+          await fetch("/api/data/share", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              change_intent: analyzeResult.change_intent,
+              impact_analysis: analyzeResult.impact_analysis,
+              impacts: analyzeResult.impacts,
+              cases: analyzeResult.cases,
+            }),
+          });
+          console.log("已从 PR URL 加载数据");
+          // 加载完成后立即刷新显示
+          await refreshDataDisplay();
+        }
+      } catch (error) {
+        console.error("从 PR URL 加载数据失败:", error);
+      }
+    }
+
+    // 标记数据是否已加载完成（用于控制轮询）
+    let dataLoaded = false;
+    let pollingInterval = null;
+
+    // 刷新数据展示（只获取数据，不触发分析）
+    async function refreshDataDisplay() {
+      try {
+        const response = await fetch("/api/data/share");
+        if (!response.ok) {
+          // 如果没有数据，使用空状态
+          return false;
+        }
+        const data = await response.json();
+        
+        // 检查是否有实际数据
+        const hasData = data.change_intent || 
+                       (data.impact_analysis && Object.keys(data.impact_analysis).length > 0) ||
+                       (data.impacts && data.impacts.length > 0) ||
+                       (data.cases && data.cases.length > 0);
+        
+        if (hasData) {
+        renderChangeIntent(data.change_intent);
+        renderImpactAnalysis(data.impact_analysis);
+        if (data.cases) {
+          renderCases(data.cases);
+        }
+          // 数据已加载，停止轮询
+          if (pollingInterval) {
+            clearInterval(pollingInterval);
+            pollingInterval = null;
+            console.log("数据已加载完成，停止轮询");
+          }
+          dataLoaded = true;
+          return true;
+        }
+        return false;
+      } catch (error) {
+        console.error("刷新数据失败:", error);
+        return false;
+      }
+    }
+
+    // 启动条件轮询（只在数据未加载时轮询）
+    function startConditionalPolling() {
+      // 如果已经有轮询在运行，先清除
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+      }
+      
+      // 只在数据未加载时启动轮询
+      if (!dataLoaded) {
+        console.log("数据未加载，启动轮询（每5秒检查一次）");
+        pollingInterval = setInterval(async () => {
+          const loaded = await refreshDataDisplay();
+          if (loaded) {
+            // 数据已加载，停止轮询
+            clearInterval(pollingInterval);
+            pollingInterval = null;
+          }
+        }, 5000);
+      }
+    }
+
+    // 页面加载时：先处理 PR URL（如果存在），然后获取数据
+    (async () => {
+      await loadDataFromPrUrl();
+      const loaded = await refreshDataDisplay();
+      
+      // 如果数据未加载，启动条件轮询（等待开发者完成审查）
+      if (!loaded) {
+        startConditionalPolling();
+      }
+    })();
+
+    slider.addEventListener("input", (event) => {
+      sliderValue.textContent = event.target.value;
+    });
+
+    // --- 用例知识库配置逻辑 ---
+    if (kbToggleConfigBtn && kbConfigBody) {
+      kbToggleConfigBtn.addEventListener("click", () => {
+        const isHidden = kbConfigBody.style.display === "none" || kbConfigBody.style.display === "";
+        kbConfigBody.style.display = isHidden ? "block" : "none";
+        kbToggleConfigBtn.textContent = isHidden ? "收起用例知识库配置 ▴" : "用例知识库配置 ▾";
+      });
+    }
+
+    function updateKbStatus(config) {
+      if (!kbConfigStatus) return;
+      const hasKb = config && config.kb_json_path;
+      if (hasKb) {
+        kbConfigStatus.textContent = "✓ 已配置（本次运行内有效）";
+        kbConfigStatus.classList.add("kb-status-ok");
+      } else {
+        kbConfigStatus.textContent = "未配置";
+        kbConfigStatus.classList.remove("kb-status-ok");
+      }
+    }
+
+    function switchKbMode(mode) {
+      if (mode === "existing") {
+        kbModeExistingBtn.style.opacity = "1";
+        kbModeGenerateBtn.style.opacity = "0.8";
+        kbExistingPanel.style.display = "block";
+        kbGeneratePanel.style.display = "none";
+      } else {
+        kbModeExistingBtn.style.opacity = "0.8";
+        kbModeGenerateBtn.style.opacity = "1";
+        kbExistingPanel.style.display = "none";
+        kbGeneratePanel.style.display = "block";
+      }
+    }
+
+    async function loadKbConfig() {
+      try {
+        const response = await fetch("/api/testcase-kb/config");
+        if (!response.ok) {
+          return;
+        }
+        const config = await response.json();
+        if (config.kb_json_path) {
+          kbJsonPathInput.value = config.kb_json_path;
+        }
+        if (config.repo) {
+          kbRepoInput.value = config.repo;
+        }
+        if (config.branch) {
+          kbBranchInput.value = config.branch;
+        }
+        if (config.output_dir) {
+          kbOutputDirInput.value = config.output_dir;
+        }
+        updateKbStatus(config);
+        switchKbMode(config.mode === "generate" ? "generate" : "existing");
+      } catch (error) {
+        console.error("加载用例知识库配置失败:", error);
+      }
+    }
+
+    if (kbModeExistingBtn) {
+      kbModeExistingBtn.addEventListener("click", () => switchKbMode("existing"));
+    }
+    if (kbModeGenerateBtn) {
+      kbModeGenerateBtn.addEventListener("click", () => switchKbMode("generate"));
+    }
+
+    if (kbConfirmExistingBtn) {
+      kbConfirmExistingBtn.addEventListener("click", async () => {
+        const kbPath = kbJsonPathInput.value.trim();
+        if (!kbPath) {
+          showToast("请输入用例知识库 JSON 路径");
+          return;
+        }
+        try {
+          const response = await fetch("/api/testcase-kb/config", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              mode: "existing",
+              kb_json_path: kbPath,
+            }),
+          });
+          const result = await response.json();
+          if (!response.ok) {
+            throw new Error(result.error || "保存配置失败");
+          }
+          kbJsonPathInput.value = result.config.kb_json_path || kbPath;
+          updateKbStatus(result.config);
+          showToast("已配置用例知识库 JSON 文件");
+        } catch (error) {
+          console.error("配置用例知识库失败:", error);
+          showToast(`配置失败: ${error.message || error}`);
+        }
+      });
+    }
+
+    if (kbStartGenerateBtn) {
+      kbStartGenerateBtn.addEventListener("click", async () => {
+        console.log("=== 用例知识库生成按钮被点击 ===");
+        const repo = kbRepoInput.value.trim();
+        const branch = kbBranchInput.value.trim();
+        const outputDir = kbOutputDirInput.value.trim();
+
+        console.log("输入参数:", { repo, branch, outputDir });
+
+        if (!repo) {
+          showToast("请输入仓库 URL 或本地路径");
+          return;
+        }
+
+        kbStartGenerateBtn.disabled = true;
+        if (kbGenerationStatus) {
+          kbGenerationStatus.style.display = "block";
+          kbGenerationStatus.textContent = "正在启动用例知识库生成任务...";
+        }
+        try {
+          console.log("准备发送请求到: /api/testcase-kb/generate");
+          const requestBody = {
+            repo: repo,
+            branch: branch || undefined,
+            output_dir: outputDir || undefined,
+          };
+          console.log("请求体:", requestBody);
+          const response = await fetch("/api/testcase-kb/generate", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(requestBody),
+          });
+          console.log("请求已发送，等待响应...");
+          const result = await response.json();
+          console.log("收到响应:", result);
+          console.log("响应状态:", response.status, response.statusText);
+          console.log("响应头:", Object.fromEntries(response.headers.entries()));
+          if (!response.ok) {
+            throw new Error(result.error || "任务启动失败");
+          }
+
+          const taskId = result.task_id;
+          showToast("用例知识库生成任务已启动");
+
+          const pollInterval = setInterval(async () => {
+            try {
+              const statusResponse = await fetch(`/api/testcase-kb/status/${taskId}`);
+              const status = await statusResponse.json();
+              if (!statusResponse.ok) {
+                throw new Error(status.error || "查询任务状态失败");
+              }
+              kbGenerationStatus.textContent = status.message || "正在生成用例知识库...";
+              if (status.status === "completed") {
+                clearInterval(pollInterval);
+                kbStartGenerateBtn.disabled = false;
+                if (status.kb_path) {
+                  kbJsonPathInput.value = status.kb_path;
+                  updateKbStatus({ kb_json_path: status.kb_path });
+                }
+                showToast("用例知识库生成完成");
+              } else if (status.status === "failed") {
+                clearInterval(pollInterval);
+                kbStartGenerateBtn.disabled = false;
+                showToast(`用例知识库生成失败: ${status.error || status.message}`);
+              }
+            } catch (error) {
+              console.error("查询用例知识库任务状态失败:", error);
+            }
+          }, 1000);
+        } catch (error) {
+          console.error("启动用例知识库生成失败:", error);
+          console.error("错误详情:", error.stack);
+          showToast(`启动失败: ${error.message || error}`);
+          kbStartGenerateBtn.disabled = false;
+          if (kbGenerationStatus) {
+            kbGenerationStatus.style.display = "none";
+          }
+        }
+      });
+    }
+
+    // 页面初始化时加载用例知识库配置
+    loadKbConfig();
+
+    // --- 生成推荐用例功能 ---
+    const generateTestCasesBtn = document.getElementById("generate-test-cases-btn");
+    const generateBtnText = document.getElementById("generate-btn-text");
+    const backToDevBtn = document.getElementById("back-to-dev-btn");
+    const markExecuteDoneBtn = document.getElementById("mark-execute-done");
+    const markAcceptDoneBtn = document.getElementById("mark-accept-done");
+    const impactGenerateBtn = document.getElementById("toggle-impact");
+    const pipelineStatusList = document.getElementById("pipeline-status-list");
+
+    const pipelineStages = [
+      { id: "static", name: "静态审查" },
+      { id: "risk", name: "风险审查" },
+      { id: "test", name: "提测阶段" },
+      { id: "impact", name: "业务影响" },
+      { id: "cases", name: "生成用例" },
+      { id: "execute", name: "用例执行" },
+      { id: "accept", name: "接受变更" },
+    ];
+
+    async function updatePipelineStage(stageId, state, note = "") {
+      const prUrl = getPrUrlFromParams();
+      if (!prUrl) return;
+      try {
+        await fetch("/api/pipeline/status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pr_url: prUrl, stage_id: stageId, state, note }),
+        });
+      } catch (e) {
+        console.warn("更新 pipeline 状态失败", e);
+      }
+    }
+
+    // 格式化错误消息，提取关键信息
+    function formatErrorMessage(errorMsg) {
+      if (!errorMsg) return "";
+      
+      // 如果是很长的错误消息，尝试提取关键部分
+      if (errorMsg.length > 150) {
+        // 尝试提取第一行或关键错误信息
+        const lines = errorMsg.split('\n');
+        const firstLine = lines[0].trim();
+        
+        // 如果是Git错误，提取关键信息
+        if (errorMsg.includes('git') || errorMsg.includes('clone')) {
+          const match = errorMsg.match(/fatal:.*/i) || errorMsg.match(/error:.*/i);
+          if (match) {
+            return match[0].substring(0, 150);
+          }
+        }
+        
+        // 提取第一行，限制长度
+        return firstLine.substring(0, 150);
+      }
+      
+      return errorMsg;
+    }
+    
+    // 转义HTML，防止XSS
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    // 切换错误消息展开/收起
+    function toggleError(elementId, fullMessage) {
+      const element = document.getElementById(elementId);
+      if (!element) return;
+      
+      const isExpanded = element.classList.contains('expanded');
+      const toggleBtn = element.nextElementSibling;
+      
+      if (isExpanded) {
+        element.classList.remove('expanded');
+        element.textContent = formatErrorMessage(fullMessage) + "...";
+        if (toggleBtn) toggleBtn.textContent = "查看完整错误";
+      } else {
+        element.classList.add('expanded');
+        element.textContent = fullMessage;
+        if (toggleBtn) toggleBtn.textContent = "收起";
+      }
+    }
+    
+    function renderPipelineStatus(stages) {
+      if (!pipelineStatusList) return;
+      const stateText = {
+        pending: "待开始",
+        running: "进行中",
+        done: "已完成",
+        failed: "失败",
+      };
+      
+      // 生成错误消息HTML（带展开/收起功能）
+      function renderErrorMessage(note, state) {
+        if (!note || state !== 'failed') {
+          return escapeHtml(note || "等待状态更新");
+        }
+        
+        const formatted = formatErrorMessage(note);
+        const isLong = note.length > 100;
+        const shortMsg = isLong ? formatted + "..." : formatted;
+        
+        if (!isLong) {
+          return `<span class="error-message">${escapeHtml(shortMsg)}</span>`;
+        }
+        
+        const uniqueId = `error-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        return `
+          <div class="error-message" id="${uniqueId}">
+            ${escapeHtml(shortMsg)}
+          </div>
+          <div class="error-toggle" onclick="toggleError('${uniqueId}', ${JSON.stringify(note)})">
+            查看完整错误
+          </div>
+        `;
+      }
+      
+      pipelineStatusList.innerHTML = pipelineStages
+        .map((s) => {
+          const st = stages?.[s.id] || { state: "pending", note: "" };
+          const statusClass = st.state === "failed" ? "error" : st.state === "done" ? "ready" : "";
+          return `
+            <div class="stage-card" style="margin-bottom: 0;">
+              <div class="stage-meta">
+                <div class="stage-title">${s.name}</div>
+                <div class="stage-status ${statusClass}">${renderErrorMessage(st.note, st.state)}</div>
+              </div>
+              <span class="pill ${st.state}">${stateText[st.state] || "待开始"}</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    async function fetchPipelineStatus() {
+      const prUrl = getPrUrlFromParams();
+      if (!prUrl) return;
+      try {
+        const resp = await fetch(`/api/pipeline/status?pr_url=${encodeURIComponent(prUrl)}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          renderPipelineStatus(data.stages || {});
+        }
+      } catch (e) {
+        console.warn("拉取 pipeline 状态失败", e);
+      }
+    }
+
+    // QA 侧每 5 秒轮询一次，确保状态同步
+    setInterval(fetchPipelineStatus, 5000);
+    fetchPipelineStatus();
+
+    if (generateTestCasesBtn) {
+      generateTestCasesBtn.addEventListener("click", async () => {
+        const prUrl = getPrUrlFromParams();
+        if (!prUrl) {
+          showToast("请通过飞书卡片链接进入，或提供 PR URL 参数");
+          return;
+        }
+
+        // 检查用例知识库是否配置
+        try {
+          const kbConfigResponse = await fetch("/api/testcase-kb/config");
+          const kbConfig = await kbConfigResponse.json();
+          if (!kbConfig.kb_json_path) {
+            showToast("请先配置用例知识库");
+            return;
+          }
+        } catch (error) {
+          console.error("检查用例知识库配置失败:", error);
+        }
+
+        // 禁用按钮，显示加载状态
+        generateTestCasesBtn.disabled = true;
+        generateBtnText.textContent = "正在生成...";
+        generateTestCasesBtn.style.opacity = "0.6";
+        generateTestCasesBtn.style.cursor = "not-allowed";
+        updatePipelineStage("cases", "running", "QA 生成用例中");
+
+        // 获取LLM协同度（滑块值）
+        const llmRate = parseInt(sliderValue.textContent) || 55;
+        
+        try {
+          const response = await fetch("/api/qa/generate-test-cases", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ 
+              pr_url: prUrl,
+              llm_rate: llmRate  // 传递LLM协同度参数
+            }),
+          });
+
+          // 检查响应类型
+          const contentType = response.headers.get("content-type");
+          if (!contentType || !contentType.includes("application/json")) {
+            const text = await response.text();
+            console.error("非 JSON 响应:", text.substring(0, 200));
+            throw new Error(`服务器返回了非 JSON 响应: ${response.status} ${response.statusText}`);
+          }
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || "生成推荐用例失败");
+          }
+
+          const result = await response.json();
+          const testCases = result.test_cases || [];
+
+          if (testCases.length === 0) {
+            showToast("未找到匹配的测试用例");
+            caseList.innerHTML = `
+              <li class="empty-state">
+                <div class="empty-state-icon">🧪</div>
+                <p>未找到匹配的测试用例</p>
+              </li>
+            `;
+          } else {
+            showToast(`成功生成 ${testCases.length} 个推荐用例`);
+            renderCases(testCases);
+          }
+          updatePipelineStage("cases", "done", `生成用例 ${testCases.length} 条`);
+        } catch (error) {
+          console.error("生成推荐用例失败:", error);
+          showToast(`生成失败: ${error.message || "未知错误"}`);
+          updatePipelineStage("cases", "failed", error.message || "生成失败");
+          caseList.innerHTML = `
+            <li class="empty-state">
+              <div class="empty-state-icon">❌</div>
+              <p>生成推荐用例失败</p>
+              <p style="font-size: 12px; margin-top: 8px; color: var(--text-sub);">
+                ${error.message || "未知错误"}
+              </p>
+            </li>
+          `;
+        } finally {
+          // 恢复按钮状态
+          generateTestCasesBtn.disabled = false;
+          generateBtnText.textContent = "生成推荐用例";
+          generateTestCasesBtn.style.opacity = "1";
+          generateTestCasesBtn.style.cursor = "pointer";
+        }
+      });
+    }
+
+    // 生成Mock覆盖率数据
+    function generateMockCoverageData() {
+      // 模拟覆盖率数据
+      const totalFunctions = 45;
+      const coveredFunctions = Math.floor(totalFunctions * (0.65 + Math.random() * 0.15)); // 65-80%覆盖率
+      const uncoveredCount = totalFunctions - coveredFunctions;
+      const coverageRate = Math.round((coveredFunctions / totalFunctions) * 100);
+      
+      // 模拟未覆盖的函数
+      const uncoveredFunctions = [
+        { name: "processPayment", file: "src/services/payment_service.py", line: 123 },
+        { name: "validateUserInput", file: "src/utils/validation.py", line: 45 },
+        { name: "handleError", file: "src/middleware/error_handler.py", line: 89 },
+        { name: "generateReport", file: "src/reports/report_generator.py", line: 234 },
+        { name: "syncData", file: "src/sync/data_sync.py", line: 156 },
+      ].slice(0, Math.min(uncoveredCount, 5)); // 最多显示5个
+      
+      // 模拟执行错误
+      const executionErrors = [
+        {
+          testCase: "test_user_login_with_invalid_credentials",
+          error: "AssertionError: Expected status code 401, but got 500",
+          location: "tests/test_auth.py:45",
+          severity: "high"
+        },
+        {
+          testCase: "test_payment_processing_timeout",
+          error: "TimeoutError: Request timed out after 30 seconds",
+          location: "tests/test_payment.py:128",
+          severity: "medium"
+        },
+        {
+          testCase: "test_data_export_format",
+          error: "ValueError: Invalid date format in export data",
+          location: "tests/test_export.py:67",
+          severity: "low"
+        }
+      ];
+      
+      return {
+        coverageRate,
+        totalFunctions,
+        coveredFunctions,
+        uncoveredFunctions,
+        executionErrors,
+        lineCoverage: Math.round(coverageRate * 0.9), // 行覆盖率通常略低于函数覆盖率
+        branchCoverage: Math.round(coverageRate * 0.85) // 分支覆盖率通常最低
+      };
+    }
+
+    // 渲染覆盖率信息
+    function renderCoverageInfo(coverageData) {
+      const panel = document.getElementById("coverage-panel");
+      if (!panel) return;
+      
+      const { coverageRate, totalFunctions, coveredFunctions, uncoveredFunctions, executionErrors, lineCoverage, branchCoverage } = coverageData;
+      
+      // 确定覆盖率等级和颜色
+      let coverageClass = "low";
+      if (coverageRate >= 80) coverageClass = "high";
+      else if (coverageRate >= 60) coverageClass = "medium";
+      
+      // 生成未覆盖函数HTML
+      let uncoveredHtml = "";
+      if (uncoveredFunctions.length > 0) {
+        uncoveredHtml = uncoveredFunctions.map(func => `
+          <div class="uncovered-function">
+            <code>${func.name}</code>
+            <div class="file-path">${func.file}:${func.line}</div>
+          </div>
+        `).join("");
+      } else {
+        uncoveredHtml = '<div style="padding: 12px; color: var(--text-sub); font-size: 13px;">所有函数均已覆盖 ✓</div>';
+      }
+      
+      // 生成错误信息HTML
+      let errorsHtml = "";
+      if (executionErrors.length > 0) {
+        errorsHtml = executionErrors.map(error => {
+          const severityColors = {
+            high: "var(--danger)",
+            medium: "#f59e0b",
+            low: "#6b778c"
+          };
+          return `
+            <div class="error-item">
+              <div class="error-item-header">
+                <span>❌</span>
+                <span>${error.testCase}</span>
+                <span style="font-size: 10px; padding: 2px 6px; background: ${severityColors[error.severity]}20; color: ${severityColors[error.severity]}; border-radius: 4px;">
+                  ${error.severity === "high" ? "高" : error.severity === "medium" ? "中" : "低"}优先级
+                </span>
+              </div>
+              <div class="error-item-message">${error.error}</div>
+              <div class="error-item-location">${error.location}</div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        errorsHtml = '<div style="padding: 12px; color: var(--success); font-size: 13px;">所有用例执行通过 ✓</div>';
+      }
+      
+      panel.innerHTML = `
+        <div class="coverage-header">
+          <h3>📊 测试覆盖率报告</h3>
+          <button class="coverage-close-btn" onclick="document.getElementById('coverage-panel').style.display='none'">×</button>
+        </div>
+        
+        <div class="coverage-summary">
+          <div class="coverage-stat">
+            <div class="coverage-stat-label">函数覆盖率</div>
+            <div class="coverage-stat-value ${coverageClass}">${coverageRate}%</div>
+            <div style="font-size: 12px; color: var(--text-sub);">${coveredFunctions}/${totalFunctions} 函数</div>
+          </div>
+          <div class="coverage-stat">
+            <div class="coverage-stat-label">行覆盖率</div>
+            <div class="coverage-stat-value ${lineCoverage >= 80 ? "high" : lineCoverage >= 60 ? "medium" : "low"}">${lineCoverage}%</div>
+            <div style="font-size: 12px; color: var(--text-sub);">代码行覆盖</div>
+          </div>
+          <div class="coverage-stat">
+            <div class="coverage-stat-label">分支覆盖率</div>
+            <div class="coverage-stat-value ${branchCoverage >= 80 ? "high" : branchCoverage >= 60 ? "medium" : "low"}">${branchCoverage}%</div>
+            <div style="font-size: 12px; color: var(--text-sub);">条件分支覆盖</div>
+          </div>
+        </div>
+        
+        <div class="coverage-section">
+          <div class="coverage-section-title">
+            <span>⚠️</span>
+            <span>未覆盖的函数 (${uncoveredFunctions.length})</span>
+          </div>
+          ${uncoveredHtml}
+        </div>
+        
+        <div class="coverage-section">
+          <div class="coverage-section-title">
+            <span>❌</span>
+            <span>执行错误 (${executionErrors.length})</span>
+          </div>
+          ${errorsHtml}
+        </div>
+      `;
+      
+      // 显示面板
+      panel.style.display = "block";
+      
+      // 滚动到面板位置
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // 用例执行、接受变更状态回写
+    if (markExecuteDoneBtn) {
+      markExecuteDoneBtn.addEventListener("click", async () => {
+        updatePipelineStage("execute", "done", "QA 标记用例执行完成");
+        showToast("已标记用例执行完成");
+        
+        // 生成并显示Mock覆盖率数据
+        const coverageData = generateMockCoverageData();
+        renderCoverageInfo(coverageData);
+      });
+    }
+    if (markAcceptDoneBtn) {
+      markAcceptDoneBtn.addEventListener("click", async () => {
+        updatePipelineStage("accept", "done", "QA 已接受变更");
+        showToast("已标记接受变更");
+      });
+    }
+
+    // 业务影响分析按钮：点击即生成
+    if (impactGenerateBtn) {
+      impactGenerateBtn.addEventListener("click", async () => {
+        const prUrl = getPrUrlFromParams();
+        if (!prUrl) {
+          showToast("请通过飞书卡片链接进入，或提供 PR URL 参数");
+          return;
+        }
+        // 展开面板
+        if (impactPanel) {
+          impactPanel.style.display = "block";
+        }
+        // 状态提示
+        impactGenerateBtn.disabled = true;
+        const originalText = impactGenerateBtn.textContent;
+        impactGenerateBtn.textContent = "生成中...";
+        updatePipelineStage("impact", "running", "QA 生成业务影响");
+        try {
+          await renderBusinessImpactFromRedis(prUrl);
+          updatePipelineStage("impact", "done", "业务影响生成完成");
+        } catch (e) {
+          console.error("生成业务影响失败", e);
+          updatePipelineStage("impact", "failed", e.message || "生成失败");
+          showToast(`生成失败: ${e.message || "未知错误"}`);
+        } finally {
+          impactGenerateBtn.disabled = false;
+          impactGenerateBtn.textContent = originalText;
+        }
+      });
+    }
+
+    // 返回开发按钮
+    if (backToDevBtn) {
+      backToDevBtn.addEventListener("click", () => {
+        window.location.href = "/dev";
+      });
+    }
+
+    // --- CI阶段式展开逻辑 ---
+    function setupStageToggle(button, panel, onExpand) {
+      if (!button || !panel) return;
+      button.addEventListener("click", () => {
+        const hidden = panel.style.display === "none" || panel.style.display === "";
+        panel.style.display = hidden ? "block" : "none";
+        button.textContent = hidden ? "收起详情 ▴" : "展开详情 ▾";
+        
+        // 如果展开且有回调函数，执行回调
+        if (hidden && onExpand) {
+          onExpand();
+        }
+      });
+    }
+
+    function updateStageStatus(target, ready, placeholder) {
+      if (!target) return;
+      if (ready) {
+        target.textContent = "已生成（CI 输出）";
+        target.classList.add("ready");
+      } else {
+        target.textContent = placeholder || "等待 CI 输出";
+        target.classList.remove("ready");
+      }
+    }
+
+    setupStageToggle(changeIntentToggleBtn, changeIntentPanel);
+  </script>
+</body>
+</html>
+
+
+
+

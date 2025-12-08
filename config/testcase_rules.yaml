@@ -1,0 +1,116 @@
+domain_rules:
+  - title: 安全验证与异常凭证
+    category: security
+    priority: high
+    match: ["token", "jwt", "签名", "鉴权", "auth"]
+    inputs: ["token=''", "token=None", "token=超长随机串", "token=伪造签名", "token=已过期 JWT"]
+    expected:
+      - "非法 token 返回 False/401/403"
+      - "合法 token 返回 True 并刷新会话"
+      - "异常 token 触发安全日志/审计记录"
+    methods: ["单元测试模拟多种 token", "检查安全日志/告警"]
+
+  - title: 集成类异常（超时/依赖失败）
+    category: integration
+    priority: high
+    match: ["http", "request", "api", "external", "调用", "下游", "io"]
+    inputs: ["下游返回500", "下游超时 >5s", "DNS 解析失败", "文件 I/O 阻塞", "网络抖动导致请求失败"]
+    expected:
+      - "达到设定重试次数后触发降级/熔断"
+      - "fallback 返回兜底响应并记录监控"
+      - "未导致调用方阻塞或崩溃"
+    methods: ["使用 mock server 注入错误", "fault injection 模拟网络/IO 超时"]
+
+  - title: 高负载与批量压力
+    category: performance
+    priority: high
+    match: ["cache", "批量", "stream", "并发"]
+    inputs: ["并发100+请求", "批量数据>1000条", "持续压测10分钟"]
+    expected:
+      - "平均响应时间在 SLA 内"
+      - "无资源泄漏或缓存击穿"
+      - "触发限流时返回友好提示"
+    methods: ["压力测试工具(ab/locust)", "性能监控指标"]
+
+  - title: 缓存一致性验证
+    category: functional
+    priority: medium
+    match: ["cache", "lru", "memo"]
+    inputs: ["反复 set 相同 key", "插入超过容量+1 的 key", "并发 get/set 操作"]
+    expected:
+      - "命中缓存时不访问底层存储"
+      - "淘汰策略符合 LRU/FIFO 设定"
+      - "缓存刷新后底层数据与缓存一致"
+    methods: ["单元测试 + mock 底层存储", "并发测试工具"]
+
+  - title: 数据一致性与回滚
+    category: data_integrity
+    priority: high
+    match: ["db", "database", "sql", "事务"]
+    inputs: ["事务中途故意抛出异常", "并发更新同一记录"]
+    expected:
+      - "失败后事务完整回滚"
+      - "无脏数据/重复写入"
+      - "记录补偿或告警日志"
+    methods: ["数据库事务单元测试", "检查数据库状态"]
+
+  - title: 文件上传安全
+    category: security
+    priority: high
+    match: ["upload", "文件上传", "附件", "保存文件"]
+    inputs:
+      - "文件名='../test.txt'"
+      - "文件名='/etc/passwd'"
+      - "超长文件名"
+      - "重复文件名上传"
+      - "上传可执行脚本(.exe/.sh)"
+    expected:
+      - "secure_filename 过滤非法字符"
+      - "仅允许写入 uploads/ 目录"
+      - "可执行/非法扩展名被拒绝"
+      - "目录无权限时报错并记录日志"
+    methods: ["集成测试模拟上传", "检查文件系统及日志"]
+
+  - title: 数据泄露防护
+    category: security
+    priority: high
+    match: ["filter", "mask", "脱敏", "sensitive"]
+    inputs:
+      - "数据包含 'Password','PassWord','TOKEN'"
+      - "嵌套 dict/list 中包含敏感字段"
+      - "日志 payload 包含 token/password"
+    expected:
+      - "所有变体均被脱敏为 ****"
+      - "嵌套结构递归处理"
+      - "日志/响应中无明文敏感信息"
+    methods: ["单元测试递归数据结构", "日志抓取检查脱敏"]
+
+exception_keywords:
+  null_or_empty: ["空值", "null", "none", "empty", "blank"]
+  out_of_range: ["越界", "溢出", "overflow", "range", "limit"]
+  timeout: ["超时", "timeout", "延迟"]
+  dependency_failure: ["下游", "依赖", "外部", "request", "http", "调用失败"]
+  permission_breach: ["auth", "权限", "admin", "role", "token"]
+  file_injection: ["upload", "文件", "路径", "secure_filename"]
+  data_leakage: ["敏感", "sensitive", "log", "脱敏"]
+
+tag_rules:
+  - tag: security
+    priority: high
+    keywords: ["auth", "token", "sign", "encrypt", "security", "权限", "鉴权", "admin", "sensitive", "脱敏"]
+  - tag: performance
+    priority: high
+    keywords: ["cache", "批量", "stream", "并发", "性能"]
+  - tag: data_integrity
+    priority: high
+    keywords: ["db", "database", "sql", "事务", "transaction"]
+  - tag: robustness
+    priority: high
+    keywords: ["retry", "fallback", "异常", "error", "降级", "filter", "sanitize"]
+  - tag: integration
+    priority: high
+    keywords: ["http", "request", "socket", "external", "api", "调用", "下游"]
+  - tag: io
+    priority: medium
+    keywords: ["文件", "upload", "download", "读写"]
+
